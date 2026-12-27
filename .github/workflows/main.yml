@@ -2,8 +2,8 @@ name: Daily Competition Finder
 
 on:
   schedule:
-    - cron: '30 3 * * *' # Roz subah 7:50 AM IST par chalega
-  workflow_dispatch: # Manually test karne ke liye
+    - cron: '30 3 * * *'
+  workflow_dispatch:
 
 jobs:
   run-bot:
@@ -20,10 +20,10 @@ jobs:
       - name: Install libraries
         run: pip install requests duckduckgo-search
 
-      - name: Run script
+      - name: Run test
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
-        run: python bot.py
+        run: python test_telegram.py
         
