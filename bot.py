@@ -26,6 +26,32 @@ def search_competitions():
                 results.append(f"Title: {r['title']}\nLink: {r['href']}\nInfo: {r['body']}\n")
     return "\n---\n".join(results)
 
+def def pick_model():
+    candidates = [
+        "gemini-2.5-flash",
+        "gemini-2.0-flash",
+        "gemini-1.5-flash-latest",
+    ]
+    list_url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
+    try:
+        r = requests.get(list_url, timeout=30)
+        if r.ok:
+            models = r.json().get("models", [])
+            supported = []
+            for m in models:
+                name = m.get("name", "").replace("models/", "")
+                methods = m.get("supportedGenerationMethods", [])
+                if "generateContent" in methods:
+                    supported.append(name)
+            for c in candidates:
+                if c in supported:
+                    return c
+            if supported:
+                return supported[0]
+    except Exception as e:
+        print("Model list warning:", e)
+    return candidates[0]
+
 def check_eligibility(comp_data):
     prompt = f"""
     Neeche di gayi profile ke hisaab se in international competitions ko check karo.
@@ -40,30 +66,19 @@ def check_eligibility(comp_data):
     {comp_data}
     """
 
+    model_name = pick_model()
+    print("Using model:", model_name)
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+        f"{model_name}:generateContent?key={GEMINI_API_KEY}"
     )
     payload = {
         "contents": [{"parts": [{"text": prompt}]}]
     }
     resp = requests.post(url, json=payload, timeout=60)
+    if not resp.ok:
+        print("Gemini error response:", resp.status_code, resp.text)
     resp.raise_for_status()
     data = resp.json()
     return data["candidates"][0]["content"]["parts"][0]["text"]
-
-def send_telegram(message):
-    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    payload = {"chat_id": CHAT_ID, "text": message}
-    r = requests.post(url, json=payload, timeout=30)
-    if not r.ok:
-        print("Telegram error:", r.status_code, r.text)
-
-if __name__ == "__main__":
-    data = search_competitions()
-    analysis = check_eligibility(data)
-    if "NO_MATCH" not in analysis:
-        send_telegram(f"Aapke liye Naye Eligible Competitions:\n\n{analysis}")
-    else:
-        print("Aaj koi naya matching competition nahi mila.")
-
+    
