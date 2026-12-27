@@ -81,4 +81,17 @@ def check_eligibility(comp_data):
     resp.raise_for_status()
     data = resp.json()
     return data["candidates"][0]["content"]["parts"][0]["text"]
+    if __name__ == "__main__":
+    data = search_competitions()
+    print("Search data length:", len(data))
+    if not data.strip():
+        send_telegram("Warning: Search results empty aaye. Queries ya search source check karein.")
+    else:
+        analysis = check_eligibility(data)
+        print("Analysis preview:", analysis[:300])
+        if "NO_MATCH" not in analysis:
+            send_telegram(f"Aapke liye Naye Eligible Competitions:\n\n{analysis}")
+        else:
+            print("Aaj koi naya matching competition nahi mila.")
+            
     
