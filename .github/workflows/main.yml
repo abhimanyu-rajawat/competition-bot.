@@ -2,7 +2,7 @@ name: Daily Competition Finder
 
 on:
   schedule:
-    - cron: '30 3 * * *' # Roz subah 9:00 AM IST par chalega
+    - cron: '30 3 * * *' # Roz subah 7:50 AM IST par chalega
   workflow_dispatch: # Manually test karne ke liye
 
 jobs:
@@ -18,7 +18,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install libraries
-        run: pip install requests duckduckgo-search google-generativeai
+        run: pip install requests duckduckgo-search
 
       - name: Run script
         env:
