@@ -94,4 +94,3 @@ def check_eligibility(comp_data):
         else:
             print("Aaj koi naya matching competition nahi mila.")
             
-    
