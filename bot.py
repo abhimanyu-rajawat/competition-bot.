@@ -26,7 +26,7 @@ def search_competitions():
                 results.append(f"Title: {r['title']}\nLink: {r['href']}\nInfo: {r['body']}\n")
     return "\n---\n".join(results)
 
-def def pick_model():
+def pick_model():
     candidates = [
         "gemini-2.5-flash",
         "gemini-2.0-flash",
