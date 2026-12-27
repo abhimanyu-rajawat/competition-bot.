@@ -20,10 +20,10 @@ jobs:
       - name: Install libraries
         run: pip install requests duckduckgo-search
 
-      - name: Run test
-        env:
+      -  name: Run bot
+         env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
-        run: |
-          python -c "import os, requests; t=os.environ['TELEGRAM_TOKEN'].strip(); c=os.environ['CHAT_ID'].strip(); print('getMe:', requests.get(f'https://api.telegram.org/bot{t}/getMe', timeout=15).json()); r=requests.post(f'https://api.telegram.org/bot{t}/sendMessage', json={'chat_id': c, 'text': 'Test OK!'}, timeout=15); print(r.status_code, r.text)"
-          
+         run: python bot.py
+        
