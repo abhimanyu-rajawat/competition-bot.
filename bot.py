@@ -8,23 +8,35 @@ CHAT_ID = os.environ["CHAT_ID"].strip()
 
 MY_PROFILE = """
 - Country: India
-- ‎Student/Working: College student (b.sc)
-‎- Age: 20
-- ‎Interests: Essay/Innovation competitions, Creative Writing, Environment Protection, Climate Change, Social Development, Education and Learning, Public Speaking, Leadership Skills, Mathematics, poster making, Space Science, All creative
-- ‎Cost preference: Free entry only/ Fully funded preferred
+- Student/Working: College student (B.Sc.)
+- Age: 20
+- Interests: Essay/Innovation competitions, Creative Writing, Environment Protection, Climate Change, Social Development, Education and Learning, Public Speaking, Leadership Skills, Mathematics, poster making, Space Science, creative contests
+- Cost preference: Free entry only / Fully funded preferred
 """
+
 
 def search_competitions():
     results = []
     queries = [
-        "international hackathon for students free",
-        "global student competition cash prize",
+        "international essay competition students free entry",
+        "global student innovation challenge environment climate",
+        "international science math competition college students",
+        "free online poster making creative writing contest students",
+        "international hackathon student free",
     ]
     with DDGS() as ddgs:
         for q in queries:
-            for r in ddgs.text(q, max_results=5):
-                results.append(f"Title: {r['title']}\nLink: {r['href']}\nInfo: {r['body']}\n")
+            try:
+                for r in ddgs.text(q, max_results=4):
+                    results.append(
+                        f"Title: {r.get('title', '')}\n"
+                        f"Link: {r.get('href', '')}\n"
+                        f"Info: {r.get('body', '')}\n"
+                    )
+            except Exception as e:
+                print("Search warning:", q, "->", e)
     return "\n---\n".join(results)
+
 
 def pick_model():
     candidates = [
@@ -54,19 +66,19 @@ def pick_model():
     except Exception as e:
         print("Model list warning:", e)
     return candidates[0]
-    
+
+
 def check_eligibility(comp_data):
     prompt = f"""
-    Neeche di gayi profile ke hisaab se competitions/hackathons select karo:
+    Neeche di gayi profile ke hisaab se competitions/challenges select karo:
     {MY_PROFILE}
 
     GOAL: Roz kam se kam 2-3 useful results zaroor bhejo. "NO_MATCH" mat likho jab tak data bilkul khaali ya bekaar na ho.
 
     Priority Rules (upar se neeche try karo):
-    1. [STRICT MATCH] India allowed, free entry, coding/AI/ML/hackathon/student, ‎Essay/Innovation competitions, Creative Writing, Environment Protection, Climate Change, Social Development, Education and Learning, Public Speaking, Leadership Skills, Mathematics, poster making, Space Science, All creative
-‎- Cost preference: Free entry only/ Fully funded preferred innovation ke liye relevant.
-    2. [RELAXED MATCH] Agar strict match na mile, to general student challenges, open-to-all online competition/hackathons, ya jinki fee/country snippet mein unclear ho unhe include karo ("Verify Eligibility" likh kar).
-    3. [FALLBACK] Agar upar dono na milein, to data se top 2-3 sabse close tech/coding/innovation opportunities pick karo aur ek line mein clearly batao ki konsi condition compromise hui hai (jaise "Paid ho sakta hai" ya "Age/category verify karein").
+    1. [STRICT MATCH] India allowed, free/funded entry, aur profile ke topics (essay, innovation, creative writing, environment, climate, social development, education, speaking, leadership, math, poster, space science) se match.
+    2. [RELAXED MATCH] Agar strict match na mile, to student/open-to-all contests ya jinki fee/country snippet mein unclear ho unhe "Verify Eligibility" ke saath include karo.
+    3. [FALLBACK] Agar upar dono na milein, to top 2-3 sabse relevant opportunities pick karo aur clearly likho ki konsi condition compromise hui hai.
 
     Output Format (har item ke liye):
     - Tag: [STRICT MATCH] / [RELAXED MATCH] / [FALLBACK]
@@ -90,7 +102,12 @@ def check_eligibility(comp_data):
         print("Gemini error response:", resp.status_code, resp.text)
     resp.raise_for_status()
     data = resp.json()
-    return data["candidates"][0]["content"]["parts"][0]["text"]
+    candidates = data.get("candidates", [])
+    if not candidates:
+        return "NO_MATCH: Empty response from Gemini."
+    parts = candidates[0].get("content", {}).get("parts", [])
+    return "\n".join(p.get("text", "") for p in parts if "text" in p).strip()
+
 
 def send_telegram(message):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
@@ -112,5 +129,3 @@ if __name__ == "__main__":
         print("Analysis preview:", analysis[:300])
         send_telegram(f"Aaj ke Competitions:\n\n{analysis[:3900]}")
         
-    
-    
