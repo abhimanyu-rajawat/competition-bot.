@@ -54,16 +54,25 @@ def pick_model():
 
 def check_eligibility(comp_data):
     prompt = f"""
-    Neeche di gayi profile ke hisaab se in international competitions ko check karo.
-    Sirf wahi competitions select karo jismein yeh person ELIGIBLE hai (India allowed, free entry, right age/category).
-    Har selected competition ka Naam, kyun eligible hai (1 line), aur Link do.
-    Agar koi eligible nahi hai, to sirf "NO_MATCH" likho.
-
-    Profile:
+    Neeche di gayi profile ke hisaab se competitions/hackathons select karo:
     {MY_PROFILE}
 
-    Competitions Data:
-    {comp_data}
+    GOAL: Roz kam se kam 2-3 useful results zaroor bhejo. "NO_MATCH" mat likho jab tak data bilkul khaali ya bekaar na ho.
+
+    Priority Rules (upar se neeche try karo):
+    1. [STRICT MATCH] India allowed, free entry, coding/AI/ML/hackathon/student, ‎Essay/Innovation competitions, Creative Writing, Environment Protection, Climate Change, Social Development, Education and Learning, Public Speaking, Leadership Skills, Mathematics, poster making, Space Science, All creative
+‎- Cost preference: Free entry only/ Fully funded preferred innovation ke liye relevant.
+    2. [RELAXED MATCH] Agar strict match na mile, to general student challenges, open-to-all online competition/hackathons, ya jinki fee/country snippet mein unclear ho unhe include karo ("Verify Eligibility" likh kar).
+    3. [FALLBACK] Agar upar dono na milein, to data se top 2-3 sabse close tech/coding/innovation opportunities pick karo aur ek line mein clearly batao ki konsi condition compromise hui hai (jaise "Paid ho sakta hai" ya "Age/category verify karein").
+
+    Output Format (har item ke liye):
+    - Tag: [STRICT MATCH] / [RELAXED MATCH] / [FALLBACK]
+    - Name: ...
+    - Why / Compromised condition: (1 line)
+    - Link: ...
+
+    Data:
+    {comp_data[:12000]}
     """
 
     model_name = pick_model()
@@ -72,26 +81,24 @@ def check_eligibility(comp_data):
         "https://generativelanguage.googleapis.com/v1beta/models/"
         f"{model_name}:generateContent?key={GEMINI_API_KEY}"
     )
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}]
-    }
+    payload = {"contents": [{"parts": [{"text": prompt}]}]}
     resp = requests.post(url, json=payload, timeout=60)
     if not resp.ok:
         print("Gemini error response:", resp.status_code, resp.text)
     resp.raise_for_status()
     data = resp.json()
     return data["candidates"][0]["content"]["parts"][0]["text"]
+
+if __name__ == "__main__":
+    data = search_competitions()
+    print("Search data length:", len(data))
+    if not data.strip():
+        send_telegram(
+            "Aaj search results empty aaye (shayad DuckDuckGo rate-limit). Kal phir try karega."
+        )
+    else:
+        analysis = check_eligibility(data)
+        print("Analysis preview:", analysis[:300])
+        send_telegram(f"Aaj ke Competitions:\n\n{analysis}")
+        
     
-    if __name__ == "__main__":
-      data = search_competitions()
-      print("Search data length:", len(data))
-      if not data.strip():
-        send_telegram("Warning: Search results empty aaye. Queries ya search source check karein.")
-      else:
-          analysis = check_eligibility(data)
-          print("Analysis preview:", analysis[:300])
-          if "NO_MATCH" not in analysis:
-              send_telegram(f"Aapke liye Naye Eligible Competitions:\n\n{analysis}")
-          else:
-              print("Aaj koi naya matching competition nahi mila.")
-            
