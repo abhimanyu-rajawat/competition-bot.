@@ -92,6 +92,14 @@ def check_eligibility(comp_data):
     data = resp.json()
     return data["candidates"][0]["content"]["parts"][0]["text"]
 
+def send_telegram(message):
+    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+    payload = {"chat_id": CHAT_ID, "text": message}
+    r = requests.post(url, json=payload, timeout=30)
+    if not r.ok:
+        print("Telegram error:", r.status_code, r.text)
+
+
 if __name__ == "__main__":
     data = search_competitions()
     print("Search data length:", len(data))
@@ -103,5 +111,6 @@ if __name__ == "__main__":
         analysis = check_eligibility(data)
         print("Analysis preview:", analysis[:300])
         send_telegram(f"Aaj ke Competitions:\n\n{analysis[:3900]}")
+        
     
     
