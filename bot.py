@@ -28,11 +28,14 @@ def search_competitions():
 
 def pick_model():
     candidates = [
-        "gemini-2.5-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-3-flash",
         "gemini-2.0-flash",
-        "gemini-1.5-flash-latest",
     ]
-    list_url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
+    list_url = (
+        "https://generativelanguage.googleapis.com/v1beta/models"
+        f"?key={GEMINI_API_KEY}"
+    )
     try:
         r = requests.get(list_url, timeout=30)
         if r.ok:
@@ -51,7 +54,7 @@ def pick_model():
     except Exception as e:
         print("Model list warning:", e)
     return candidates[0]
-
+    
 def check_eligibility(comp_data):
     prompt = f"""
     Neeche di gayi profile ke hisaab se competitions/hackathons select karo:
@@ -99,6 +102,6 @@ if __name__ == "__main__":
     else:
         analysis = check_eligibility(data)
         print("Analysis preview:", analysis[:300])
-        send_telegram(f"Aaj ke Competitions:\n\n{analysis}")
-        
+        send_telegram(f"Aaj ke Competitions:\n\n{analysis[:3900]}")
+    
     
